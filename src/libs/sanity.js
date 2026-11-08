@@ -144,6 +144,67 @@ export function getFileUrl(file) {
 
 /*
 |--------------------------------------------------------------------------
+| Video Embed Helper
+|--------------------------------------------------------------------------
+|
+| Parses a YouTube or Vimeo URL and returns everything needed to render
+| a lite embed (poster + click-to-play) or a fallback "open on platform"
+| link. Returns null for unrecognized URLs.
+|
+| Handles:
+|   - youtube.com/watch?v=XXX
+|   - youtu.be/XXX
+|   - youtube.com/embed/XXX
+|   - youtube.com/shorts/XXX
+|   - vimeo.com/XXX
+|   - vimeo.com/video/XXX
+|   - player.vimeo.com/video/XXX
+|
+|--------------------------------------------------------------------------
+*/
+
+export function getVideoEmbedInfo(url) {
+    if (!url || typeof url !== 'string') {
+        return null
+    }
+
+    const youtubeMatch = url.match(
+        /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+    )
+
+    if (youtubeMatch) {
+        const id = youtubeMatch[1]
+
+        return {
+            provider: 'youtube',
+            id,
+            embedUrl: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`,
+            thumbnailUrl: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
+            thumbnailFallbackUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+            watchUrl: `https://www.youtube.com/watch?v=${id}`,
+        }
+    }
+
+    const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)
+
+    if (vimeoMatch) {
+        const id = vimeoMatch[1]
+
+        return {
+            provider: 'vimeo',
+            id,
+            embedUrl: `https://player.vimeo.com/video/${id}?autoplay=1`,
+            thumbnailUrl: null,
+            thumbnailFallbackUrl: null,
+            watchUrl: `https://vimeo.com/${id}`,
+        }
+    }
+
+    return null
+}
+
+/*
+|--------------------------------------------------------------------------
 | Projects
 |--------------------------------------------------------------------------
 */
