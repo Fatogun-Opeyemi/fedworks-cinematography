@@ -364,7 +364,7 @@ export default function ProjectDetail() {
                   marginBottom: '0.75rem',
                 }}
               >
-                Credits & Technical Notes
+                Credits & Technical Notesssss
               </div>
 
               <div className="editorial-spec-row">
