@@ -335,8 +335,10 @@ export default function ProjectDetail() {
             <div className="project-detail-primary-media">
               {fullVideoInfo ? (
                 <LiteVideoEmbed
+                  key={project._id}
                   info={fullVideoInfo}
                   title={`${project.title} — full video`}
+                  posterFallback={coverImage}
                 />
               ) : hasVideo ? (
                 <VideoPlayer
@@ -716,13 +718,24 @@ export default function ProjectDetail() {
   )
 }
 
-function LiteVideoEmbed({ info, title }) {
+function LiteVideoEmbed({ info, title, posterFallback }) {
   const [playing, setPlaying] = useState(false)
-  const [posterSrc, setPosterSrc] = useState(info.thumbnailUrl)
+  const [posterSrc, setPosterSrc] = useState(
+    info.thumbnailUrl || posterFallback || null,
+  )
+
+  useEffect(() => {
+    setPosterSrc(info.thumbnailUrl || posterFallback || null)
+    setPlaying(false)
+  }, [info.thumbnailUrl, posterFallback])
 
   const handlePosterError = () => {
-    if (posterSrc !== info.thumbnailFallbackUrl) {
+    if (info.thumbnailFallbackUrl && posterSrc !== info.thumbnailFallbackUrl) {
       setPosterSrc(info.thumbnailFallbackUrl)
+    } else if (posterFallback && posterSrc !== posterFallback) {
+      setPosterSrc(posterFallback)
+    } else {
+      setPosterSrc(null)
     }
   }
 
